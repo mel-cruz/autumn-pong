@@ -1,0 +1,141 @@
+<!DOCTYPE html><html><head><title>Bounce Back - Autumn Pong</title><meta http-equiv="content-type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui=1"><meta charset="UTF-8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="description" content=""><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon64.png"><link rel="apple-touch-icon" sizes="180x180" href="icon180.png"><link rel="icon" type="image/png" sizes="32x32" href="icon32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon16.png"><style>html,body {
+  margin: 0;
+  padding: 0;
+  background-color: #000;
+  overflow:hidden;
+  font-family: Verdana;
+}
+.noselect {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+#canvaswrapper {
+  text-align: center ;
+}
+</style><style>@font-face { font-family: "BitCell" ; src: url("fonts/BitCell.ttf") format("truetype"); }</style><script>window.fonts = ["BitCell"]</script></head><body class="noselect custom-cursor" oncontextmenu="return false;"><div id="canvaswrapper"></div><script type="text/javascript">var resources = {"images":[{"file":"bg_tile.png","version":23,"size":265,"properties":{"frames":1,"fps":5}},{"file":"icon.png","version":0,"size":0,"properties":{}},{"file":"paddle.png","version":21,"size":171,"properties":{"frames":1,"fps":5}},{"file":"pumpkin.png","version":16,"size":167,"properties":{"frames":1,"fps":5}}],"assets":[],"maps":{},"sounds":[],"music":[]};
+var graphics = "M1";
+
+</script><script type="text/javascript">var orientation = 'any' ;
+var aspect = 'free' ;
+var ms_libs = [] ;
+window.skip_service_worker = true;
+window.exported_project = true;
+window.ms_use_server = false ;
+</script><script src="compiler.js"></script><script src="parser.js"></script><script src="processor.js"></script><script src="program.js"></script><script src="routine.js"></script><script src="runner.js"></script><script src="token.js"></script><script src="tokenizer.js"></script><script src="transpiler.js"></script><script src="microengine.js"></script></body><script type="text/javascript">//
+//
+// The game is started with the code below.
+// Once you have received the "started" signal (see below),
+// you can do the following:
+// 1) Inject functions or objects into the global context of the microStudio engine, example:
+//
+//   window.player.setGlobal("special_callback",function(x) { console.info(x) }) ;
+//   // Your microScript code can now call the "special_callback" function
+//
+// 2) Call microScript global functions from your JavaScript code, example:
+//
+//   window.player.call("call_me_from_javascript",[10,1000]) ;
+//   // arguments to the function call are provided as an array
+//
+// 3) Run a microScript code snippet from your JavaScript code, example:
+//
+//   window.player.exec("player.position_x = 50",function(result) { console.log(result) ; }) ;
+//
+
+window.addEventListener("load",function() {
+  window.player = new Player(function(event) {
+    if (event.name == "started") {
+      // signal that the game is started
+    }
+    else if (event.name == "log") {
+      // console.info(event.data) ;
+    }
+  }) ;
+  document.body.focus() ;
+}) ;
+
+</script><script id="code" type="text/x-microscript">
+
+
+// file: main.ms
+function()
+init = function()
+  y=0
+  ball_x = 0
+  ball_y = 0
+  ball_vx = 2
+  ball_vy = 1.5
+  score = 0
+  started = false
+end
+
+update = function()
+  if not started then
+    if mouse.press or touch.press then
+      started = true
+    end
+    return
+  end
+
+  if keyboard.UP then y += 1 end
+  if keyboard.DOWN then y -= 1 end
+  y = max(-68, min(68, y))
+
+  ball_x += ball_vx
+  ball_y += ball_vy
+
+  if ball_y > 92 or ball_y < -92 then
+    ball_vy = -ball_vy
+  end
+
+  // left paddle
+  if abs(ball_x - (-192)) < 16 and abs(ball_y - y) < 40 then
+    ball_vx = abs(ball_vx)
+    score += 1
+  end
+
+  // right paddle
+  if abs(ball_x - 192) < 16 and abs(ball_y - y) < 40 then
+    ball_vx = -abs(ball_vx)
+    score += 1
+  end
+
+  // reset if it goes off screen
+  if abs(ball_x) > 210 then
+    started = false
+    y = 0
+    ball_x = 0
+    ball_y = 0
+    ball_vx = 2
+    ball_vy = 1.5
+    score = 0
+  end
+end
+
+draw = function()
+  screen.clear("#1f182b")
+  // bg
+  for tx = -200 to 200 by 16
+    for ty = -200 to 200 by 16
+      screen.drawSprite("bg_tile", tx, ty, 16, 16)
+    end
+  end
+
+  if not started then
+    screen.drawText("Autumn Pong", 0, 25, 30, "rgb(255,150,0)")
+    screen.drawText("Click to start", 0, -15, 20,"rgb(255,150,0)")
+  else
+    screen.drawSprite("paddle",-192,y,16,64)
+    screen.drawSprite("paddle",192,y,16,64)
+
+    screen.drawSprite("pumpkin", ball_x, ball_y, 16,16)
+    screen.drawText("Score: " + score, -145, 85, 20, "white")
+  end
+end
+end()
+
+
+</script></html>
